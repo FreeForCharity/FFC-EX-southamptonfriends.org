@@ -323,13 +323,16 @@ jobs:
 
             // ----- Compliance probes (DOM inspection) -----
             // 1) Footer present: any <footer> or [role="contentinfo"] with non-trivial text.
+            //    Every footer counts, not just the first: a cloned site keeps its own
+            //    theme footer and the FFC footer strip (with the policy links) comes
+            //    after it, so the first-match read reported the links as missing.
             const footer = await page.evaluate(() => {
-              const el = document.querySelector('footer, [role="contentinfo"]');
-              if (!el) return null;
+              const els = Array.from(document.querySelectorAll('footer, [role="contentinfo"]'));
+              if (!els.length) return null;
               return {
-                tag: el.tagName.toLowerCase(),
-                text: (el.innerText || '').slice(0, 4000),
-                hrefs: Array.from(el.querySelectorAll('a[href]')).map(a => a.getAttribute('href') || ''),
+                tag: els[0].tagName.toLowerCase(),
+                text: els.map(el => el.innerText || '').join('\n').slice(0, 4000),
+                hrefs: els.flatMap(el => Array.from(el.querySelectorAll('a[href]')).map(a => a.getAttribute('href') || '')),
               };
             }).catch(() => null);
 
