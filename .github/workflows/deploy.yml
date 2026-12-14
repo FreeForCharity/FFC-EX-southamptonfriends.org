@@ -76,6 +76,8 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: ./out
+          # Without this the artifact skips dot-folders, so /.well-known/security.txt never ships.
+          include-hidden-files: true
 
   deploy:
     name: Deploy to GitHub Pages
