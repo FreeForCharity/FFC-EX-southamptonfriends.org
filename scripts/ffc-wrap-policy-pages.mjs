@@ -23,7 +23,7 @@
  *
  *   node scripts/ffc-wrap-policy-pages.mjs [outDir]       (default: out)
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -281,11 +281,30 @@ export function wrapNotFoundPages(outDir) {
   return done;
 }
 
+/**
+ * Next also exports the not-found page as 404/index.html and _not-found/index.html.
+ * GitHub Pages serves those at /404/ and /_not-found/ with status 200 (the live site
+ * answers 404 there). Pages uses 404.html for every missing URL, so drop the two copies.
+ */
+export function dropNotFoundRoutes(outDir) {
+  const dropped = [];
+  for (const dir of ['404', '_not-found']) {
+    const p = join(outDir, dir);
+    if (existsSync(join(outDir, '404.html')) && existsSync(join(p, 'index.html'))) {
+      rmSync(p, { recursive: true, force: true });
+      dropped.push(dir + '/');
+    }
+  }
+  return dropped;
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const outDir = resolve(process.argv[2] || 'out');
   const done = wrapPolicyPages(outDir);
   const nf = wrapNotFoundPages(outDir);
   if (nf.length) console.log(`[ffc-wrap-policy-pages] ${nf.join(', ')} wrapped in the site's own design`);
+  const dropped = dropNotFoundRoutes(outDir);
+  if (dropped.length) console.log(`[ffc-wrap-policy-pages] dropped ${dropped.join(', ')} (404.html covers them)`);
   console.log(
     `[ffc-wrap-policy-pages] ${done.length ? done.join(', ') : 'no policy pages'} wrapped in the site's own design`,
   );
