@@ -53,6 +53,10 @@ for root, _, files in os.walk(pub):
             t = t.replace(COOKIE_SETTINGS, COOKIE_SETTINGS + MANAGE); stats['manage link'] = stats.get('manage link', 0) + 1
         if STATIC_STYLE in t and STRIP_CSS not in t:
             t = t.replace(STATIC_STYLE, STATIC_STYLE + STRIP_CSS, 1); stats['strip contrast'] = stats.get('strip contrast', 0) + 1
+        # theme footer: the WordPress "Log in" link points at an admin that no longer exists
+        t2 = re.sub(r' · <a href="[^"]*wp-login[^"]*">Log in</a>', '', t)
+        if t2 != t:
+            t = t2; stats['dead Log in link'] = stats.get('dead Log in link', 0) + 1
         if t != t0:
             open(p, 'w', encoding='utf-8', errors='surrogateescape').write(t)
             stats['files'] = stats.get('files', 0) + 1
