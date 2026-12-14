@@ -6,11 +6,11 @@
 // accounts by editing this one file.
 export const analyticsConfig = {
   // Google Tag Manager container ID, e.g. 'GTM-ABC1234'.
-  gtmId: 'GTM-P326TW5V',
+  gtmId: '',
 
   // Google Analytics 4 measurement ID, e.g. 'G-ABC1234567'. The GA4 tag itself
   // fires inside the GTM container; this is kept for reference/components.
-  gaMeasurementId: 'G-5GLRSG1ENW',
+  gaMeasurementId: '',
 
   // Meta (Facebook) Pixel ID.
   metaPixelId: 'XXXXXXXXXXXXXXX',

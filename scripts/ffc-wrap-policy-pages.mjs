@@ -136,8 +136,8 @@ function lift(url, up) {
  * (rather than a <base> tag) keeps in-page `#anchors` working and stays
  * correct under a Pages basePath.
  */
-export function liftRelativeUrls(html, depth) {
-  const up = '../'.repeat(depth);
+export function liftRelativeUrls(html, depth, prefix) {
+  const up = prefix ?? '../'.repeat(depth);
   if (!up) return html;
   return String(html)
     .replace(URL_ATTRS, (m, a, q, v) => `${a}${q}${lift(v, up)}${q}`)
@@ -180,7 +180,7 @@ function titleOf(html) {
  * Returns null when either page lacks a usable region, so the caller keeps
  * the original page rather than shipping a broken one.
  */
-export function wrapPolicyPage(shellHtml, policyHtml, route, depthOverride) {
+export function wrapPolicyPage(shellHtml, policyHtml, route, depthOverride, prefix) {
   const shell = String(shellHtml);
   const body = policyBody(policyHtml);
   const region = contentRegion(shell);
@@ -191,9 +191,9 @@ export function wrapPolicyPage(shellHtml, policyHtml, route, depthOverride) {
     `line-height:1.7">${body}</div>`;
   // Lift only the shell's own URLs; the policy body's links are root-relative.
   let out =
-    liftRelativeUrls(shell.slice(0, region[0]), depth) +
+    liftRelativeUrls(shell.slice(0, region[0]), depth, prefix) +
     block +
-    liftRelativeUrls(shell.slice(region[1]), depth);
+    liftRelativeUrls(shell.slice(region[1]), depth, prefix);
   const title = titleOf(policyHtml);
   if (title) out = out.replace(/<title[^>]*>[\s\S]*?<\/title>/i, () => `<title>${title}</title>`);
   // The shell is the home page: its canonical and description describe `/`.
@@ -249,9 +249,36 @@ export function wrapPolicyPages(outDir) {
   return done;
 }
 
+/**
+ * The not-found page is served at ANY missing path, so the shell's relative
+ * links are made root-absolute rather than lifted by a fixed depth. Without
+ * this the 404 renders the template's own design and "Website hosted by"
+ * footer instead of the site's (southamptonfriends.org review, 2026-12-14).
+ */
+export function wrapNotFoundPages(outDir) {
+  const shellPath = join(outDir, 'index.html');
+  if (!existsSync(shellPath)) return [];
+  const shell = readFileSync(shellPath, 'utf8');
+  const done = [];
+  for (const rel of ['404.html', join('404', 'index.html'), join('_not-found', 'index.html')]) {
+    const p = join(outDir, rel);
+    if (!existsSync(p)) continue;
+    const page = readFileSync(p, 'utf8');
+    if (page.includes(`id="${WRAP_MARKER}"`) || !isNextBuilt(page)) continue;
+    let wrapped = wrapPolicyPage(shell, page, null, 0, '/');
+    if (!wrapped) continue;
+    wrapped = wrapped.replace(/<\/title>/i, () => '</title><meta name="robots" content="noindex">');
+    writeFileSync(p, wrapped);
+    done.push(rel);
+  }
+  return done;
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const outDir = resolve(process.argv[2] || 'out');
   const done = wrapPolicyPages(outDir);
+  const nf = wrapNotFoundPages(outDir);
+  if (nf.length) console.log(`[ffc-wrap-policy-pages] ${nf.join(', ')} wrapped in the site's own design`);
   console.log(
     `[ffc-wrap-policy-pages] ${done.length ? done.join(', ') : 'no policy pages'} wrapped in the site's own design`,
   );

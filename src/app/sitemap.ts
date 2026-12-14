@@ -68,7 +68,18 @@ export function discoverExportedPages(dir: string = PUBLIC_DIR, prefix = ''): st
 // Priority schema: 1.0 for the front page, 0.5 for everything else. The capture
 // carries no signal that would distinguish a section landing page from a post,
 // so inventing a finer gradient here would be decoration, not information.
-export const routes: readonly SitemapEntry[] = discoverExportedPages()
+// The policy pages are Next.js routes (src/app), not part of the capture, so
+// discovery under public/ cannot see them.
+export const POLICY_PAGES = [
+  '/privacy-policy',
+  '/cookie-policy',
+  '/terms-of-service',
+  '/donation-policy',
+  '/vulnerability-disclosure-policy',
+  '/security-acknowledgements',
+]
+
+export const routes: readonly SitemapEntry[] = [...discoverExportedPages(), ...POLICY_PAGES]
   .sort()
   .map((path) => ({
     path,

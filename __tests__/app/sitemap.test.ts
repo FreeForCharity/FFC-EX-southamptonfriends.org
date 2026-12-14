@@ -14,12 +14,17 @@
 // covers rather more: every captured page, not eight template ones.
 import fs from 'fs'
 import path from 'path'
-import sitemap, { routes, discoverExportedPages, PUBLIC_DIR } from '../../src/app/sitemap'
+import sitemap, {
+  routes,
+  discoverExportedPages,
+  PUBLIC_DIR,
+  POLICY_PAGES,
+} from '../../src/app/sitemap'
 import { siteConfig } from '../../src/lib/site.config'
 
 describe('sitemap.ts', () => {
   it('lists every exported page exactly once', () => {
-    const discovered = discoverExportedPages().sort()
+    const discovered = [...discoverExportedPages(), ...POLICY_PAGES].sort()
     const sitemapPaths = routes.map((r) => r.path).sort()
 
     expect(sitemapPaths).toEqual(discovered)
@@ -73,7 +78,9 @@ describe('sitemap.ts', () => {
       .filter((e) => fs.existsSync(path.join(PUBLIC_DIR, e.name, 'index.html'))).length
 
     if (onDisk === 0) return // a repo with no capture yet has nothing to check
-    const topLevel = routes.filter((r) => r.path !== '/' && r.path.lastIndexOf('/') === 0).length
+    const topLevel = routes.filter(
+      (r) => r.path !== '/' && r.path.lastIndexOf('/') === 0 && !POLICY_PAGES.includes(r.path)
+    ).length
     expect(topLevel).toBe(onDisk)
   })
 })
