@@ -2,5 +2,5 @@ Contact: mailto:clarkemoyer@freeforcharity.org
 Expires: 2027-12-31T23:59:59Z
 Preferred-Languages: en
 Canonical: https://southamptonfriends.org/security.txt
-Policy: https://southamptonfriends.org/vulnerability-disclosure-policy/
-Acknowledgments: https://southamptonfriends.org/security-acknowledgements/
+Policy: https://southamptonfriends.org/vulnerability-disclosure-policy
+Acknowledgments: https://southamptonfriends.org/security-acknowledgements

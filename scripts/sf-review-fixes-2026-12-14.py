@@ -22,9 +22,9 @@ POLICIES = [('privacy-policy', 'Privacy Policy'), ('cookie-policy', 'Cookie Poli
             ('terms-of-service', 'Terms of Service'), ('donation-policy', 'Donation Policy'),
             ('vulnerability-disclosure-policy', 'Vulnerability Disclosure'),
             ('security-acknowledgements', 'Security Acknowledgements')]
-NEW_NAV = ''.join(f'<a href="/{r}/" {A}>{t}</a>' for r, t in POLICIES) + '</nav>'
+NEW_NAV = ''.join(f'<a href="/{r}" {A}>{t}</a>' for r, t in POLICIES) + '</nav>'
 COOKIE_OLD = 'See our <a href="/privacy-policy/" style="color:inherit;text-decoration:underline">Privacy Policy</a>.'
-COOKIE_NEW = 'See our <a href="/cookie-policy/" style="color:inherit;text-decoration:underline">Cookie Policy</a>.'
+COOKIE_NEW = 'See our <a href="/cookie-policy" style="color:inherit;text-decoration:underline">Cookie Policy</a>.'
 
 COOKIE_SETTINGS = 'id="ffc-cookie-settings" style="color:inherit;text-decoration:underline">Cookie settings</a>'
 MANAGE = (' | <a href="https://github.com/FreeForCharity/FFC-EX-southamptonfriends.org#manage-this-site" '
