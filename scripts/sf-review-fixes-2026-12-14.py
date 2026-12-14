@@ -5,6 +5,7 @@
 - drop WordPress emoji loader/settings/styles (fetches s.w.org on every page)
 - footer strip: link all six policy pages
 - cookie notice: point at the cookie policy
+- footer strip: readable text colour on the theme's dark footer (was #554948 on #211b1a, ~2:1)
 - footer strip: FFC "Manage this site" link (footer standard 2026-12-13)
 """
 import os, re, sys
@@ -29,6 +30,9 @@ COOKIE_SETTINGS = 'id="ffc-cookie-settings" style="color:inherit;text-decoration
 MANAGE = (' | <a href="https://github.com/FreeForCharity/FFC-EX-southamptonfriends.org#manage-this-site" '
           'style="color:inherit;text-decoration:underline">Manage this site</a>')
 
+STRIP_CSS = '#ffc-standard-footer,#ffc-standard-footer a{color:#e8e2df!important}'
+STATIC_STYLE = '<style id="ffc-static-site">'
+
 stats = {}
 for root, _, files in os.walk(pub):
     for f in files:
@@ -47,6 +51,8 @@ for root, _, files in os.walk(pub):
             t = t.replace(COOKIE_OLD, COOKIE_NEW); stats['cookie link'] = stats.get('cookie link', 0) + 1
         if COOKIE_SETTINGS in t and 'Manage this site' not in t:
             t = t.replace(COOKIE_SETTINGS, COOKIE_SETTINGS + MANAGE); stats['manage link'] = stats.get('manage link', 0) + 1
+        if STATIC_STYLE in t and STRIP_CSS not in t:
+            t = t.replace(STATIC_STYLE, STATIC_STYLE + STRIP_CSS, 1); stats['strip contrast'] = stats.get('strip contrast', 0) + 1
         if t != t0:
             open(p, 'w', encoding='utf-8', errors='surrogateescape').write(t)
             stats['files'] = stats.get('files', 0) + 1
