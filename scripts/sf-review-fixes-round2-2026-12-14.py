@@ -9,6 +9,7 @@ Run after scripts/sf-review-fixes-2026-12-14.py:  python3 scripts/sf-review-fixe
 - head: og:image / og:image:secure_url / twitter:image must be absolute for link previews
 - JSON-LD: absolute "url" values, and no SearchAction (its /search/ target does not exist on a static site)
 - home: titles on the Google Maps and Facebook iframes (screen readers; Lighthouse frame-title)
+- EQAT "indigenous solidarity action" page is gone (404 on eqat.org): link the Wayback Machine copy instead
 - theme footer: drop the "WordPress" credit (the copy is not WordPress any more; theme credit kept)
 """
 import json, os, re, sys
@@ -93,6 +94,10 @@ for root, _, files in os.walk(pub):
             if start in t and f'<iframe title="{title}"' not in t:
                 t = t.replace(start, f'<iframe title="{title}"' + start[len('<iframe'):])
                 stats['iframe title'] = stats.get('iframe title', 0) + 1
+        dead = 'https://www.eqat.org/indigenous_solidarity_action'
+        if f'"{dead}"' in t:
+            t = t.replace(f'"{dead}"', '"https://web.archive.org/web/20230609072502/https://www.eqat.org/indigenous_solidarity_action"')
+            stats['EQAT dead link'] = stats.get('EQAT dead link', 0) + 1
         wp_credit = ' · <a href="https://wordpress.org/">WordPress</a>'
         if wp_credit in t:
             t = t.replace(wp_credit, '')
