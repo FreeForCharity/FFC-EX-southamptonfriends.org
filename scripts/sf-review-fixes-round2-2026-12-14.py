@@ -8,6 +8,7 @@ Run after scripts/sf-review-fixes-2026-12-14.py:  python3 scripts/sf-review-fixe
 - head: drop the second, identical rel=canonical the capture left on most pages
 - head: og:image / og:image:secure_url / twitter:image must be absolute for link previews
 - JSON-LD: absolute "url" values, and no SearchAction (its /search/ target does not exist on a static site)
+- home: titles on the Google Maps and Facebook iframes (screen readers; Lighthouse frame-title)
 """
 import json, os, re, sys
 
@@ -66,6 +67,9 @@ def fix_ld_block(m):
     return m.group(1) + json.dumps(data, separators=(',', ':')).replace('/', '\\/') + m.group(3)
 
 
+IFRAME_TITLES = (('<iframe data-src="https://www.google.com/maps/embed', 'Map to Southampton Friends Meeting'),
+                 ('<iframe data-src="https://www.facebook.com/plugins/page.php', 'Southampton Friends Meeting on Facebook'))
+
 stats = {}
 for root, _, files in os.walk(pub):
     for f in files:
@@ -84,6 +88,10 @@ for root, _, files in os.walk(pub):
             if t2 != t:
                 t = t2
                 stats[name] = stats.get(name, 0) + 1
+        for start, title in IFRAME_TITLES:
+            if start in t and f'<iframe title="{title}"' not in t:
+                t = t.replace(start, f'<iframe title="{title}"' + start[len('<iframe'):])
+                stats['iframe title'] = stats.get('iframe title', 0) + 1
         if t != t0:
             open(p, 'w', encoding='utf-8', errors='surrogateescape').write(t)
             stats['files'] = stats.get('files', 0) + 1
