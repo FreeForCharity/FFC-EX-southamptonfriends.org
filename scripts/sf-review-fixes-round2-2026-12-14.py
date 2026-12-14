@@ -9,6 +9,7 @@ Run after scripts/sf-review-fixes-2026-12-14.py:  python3 scripts/sf-review-fixe
 - head: og:image / og:image:secure_url / twitter:image must be absolute for link previews
 - JSON-LD: absolute "url" values, and no SearchAction (its /search/ target does not exist on a static site)
 - home: titles on the Google Maps and Facebook iframes (screen readers; Lighthouse frame-title)
+- theme footer: drop the "WordPress" credit (the copy is not WordPress any more; theme credit kept)
 """
 import json, os, re, sys
 
@@ -92,6 +93,10 @@ for root, _, files in os.walk(pub):
             if start in t and f'<iframe title="{title}"' not in t:
                 t = t.replace(start, f'<iframe title="{title}"' + start[len('<iframe'):])
                 stats['iframe title'] = stats.get('iframe title', 0) + 1
+        wp_credit = ' · <a href="https://wordpress.org/">WordPress</a>'
+        if wp_credit in t:
+            t = t.replace(wp_credit, '')
+            stats['WordPress credit'] = stats.get('WordPress credit', 0) + 1
         if t != t0:
             open(p, 'w', encoding='utf-8', errors='surrogateescape').write(t)
             stats['files'] = stats.get('files', 0) + 1

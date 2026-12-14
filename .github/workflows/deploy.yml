@@ -44,7 +44,7 @@ jobs:
           cache: 'pnpm'
 
       - name: Setup Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
         # No static_site_generator: next. With it, this action writes a fresh
         # next.config.js (it does not edit next.config.ts), and Next loads that
         # instead, so trailingSlash and env from next.config.ts were dropped and
@@ -73,7 +73,7 @@ jobs:
           NEXT_PUBLIC_BASE_PATH: ''
 
       - name: Upload artifact for Pages
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ./out
           # Without this the artifact skips dot-folders, so /.well-known/security.txt never ships.
@@ -90,7 +90,7 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
       - name: Post-deploy smoke check
         env:

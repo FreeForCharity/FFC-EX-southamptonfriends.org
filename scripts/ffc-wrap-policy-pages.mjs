@@ -194,6 +194,10 @@ export function wrapPolicyPage(shellHtml, policyHtml, route, depthOverride, pref
     liftRelativeUrls(shell.slice(0, region[0]), depth, prefix) +
     block +
     liftRelativeUrls(shell.slice(region[1]), depth, prefix);
+  // The shell's menu marks Home as the current page; a policy page is not Home.
+  out = out
+    .replace(/\s(?:current-menu-item|current_page_item)(?=[\s"'])/g, '')
+    .replace(/\saria-current=["']page["']/g, '');
   const title = titleOf(policyHtml);
   if (title) out = out.replace(/<title[^>]*>[\s\S]*?<\/title>/i, () => `<title>${title}</title>`);
   // The shell is the home page: its canonical and description describe `/`.
