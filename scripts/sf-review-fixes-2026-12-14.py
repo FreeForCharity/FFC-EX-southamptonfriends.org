@@ -5,6 +5,7 @@
 - drop WordPress emoji loader/settings/styles (fetches s.w.org on every page)
 - footer strip: link all six policy pages
 - cookie notice: point at the cookie policy
+- footer strip: FFC "Manage this site" link (footer standard 2026-12-13)
 """
 import os, re, sys
 
@@ -24,6 +25,10 @@ NEW_NAV = ''.join(f'<a href="/{r}/" {A}>{t}</a>' for r, t in POLICIES) + '</nav>
 COOKIE_OLD = 'See our <a href="/privacy-policy/" style="color:inherit;text-decoration:underline">Privacy Policy</a>.'
 COOKIE_NEW = 'See our <a href="/cookie-policy/" style="color:inherit;text-decoration:underline">Cookie Policy</a>.'
 
+COOKIE_SETTINGS = 'id="ffc-cookie-settings" style="color:inherit;text-decoration:underline">Cookie settings</a>'
+MANAGE = (' | <a href="https://github.com/FreeForCharity/FFC-EX-southamptonfriends.org#manage-this-site" '
+          'style="color:inherit;text-decoration:underline">Manage this site</a>')
+
 stats = {}
 for root, _, files in os.walk(pub):
     for f in files:
@@ -40,6 +45,8 @@ for root, _, files in os.walk(pub):
             t = t.replace(OLD_NAV, NEW_NAV); stats['footer nav'] = stats.get('footer nav', 0) + 1
         if COOKIE_OLD in t:
             t = t.replace(COOKIE_OLD, COOKIE_NEW); stats['cookie link'] = stats.get('cookie link', 0) + 1
+        if COOKIE_SETTINGS in t and 'Manage this site' not in t:
+            t = t.replace(COOKIE_SETTINGS, COOKIE_SETTINGS + MANAGE); stats['manage link'] = stats.get('manage link', 0) + 1
         if t != t0:
             open(p, 'w', encoding='utf-8', errors='surrogateescape').write(t)
             stats['files'] = stats.get('files', 0) + 1
