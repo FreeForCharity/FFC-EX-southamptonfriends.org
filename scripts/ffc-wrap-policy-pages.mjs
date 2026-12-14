@@ -197,6 +197,10 @@ export function wrapPolicyPage(shellHtml, policyHtml, route, depthOverride, pref
   const title = titleOf(policyHtml);
   if (title) out = out.replace(/<title[^>]*>[\s\S]*?<\/title>/i, () => `<title>${title}</title>`);
   // The shell is the home page: its canonical and description describe `/`.
+  // Keep its origin so the policy page's own canonical can be absolute (Lighthouse
+  // fails a relative canonical).
+  const shellCanonical = /<link\b[^>]*rel=["']canonical["'][^>]*href=["'](https?:\/\/[^/"']+)/i.exec(shell);
+  const origin = shellCanonical ? shellCanonical[1] : '';
   out = out.replace(/<link\b[^>]*rel=["']canonical["'][^>]*>/gi, '');
   out = out.replace(/<meta\b[^>]*name=["']description["'][^>]*>/gi, '');
   out = out.replace(
@@ -207,10 +211,13 @@ export function wrapPolicyPage(shellHtml, policyHtml, route, depthOverride, pref
     out,
     /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script\b[^>]*>/gi,
   );
+  // Carry the policy page's own description (Lighthouse SEO wants one).
+  const desc = /<meta\b[^>]*name=["']description["'][^>]*>/i.exec(String(policyHtml));
+  if (desc) out = out.replace(/<\/title>/i, (m) => m + desc[0]);
   if (route) {
     out = out.replace(
       /<\/title>/i,
-      () => `</title><link rel="canonical" href="/${route}${depthOverride === 0 ? '' : '/'}">`,
+      () => `</title><link rel="canonical" href="${origin}/${route}${depthOverride === 0 ? '' : '/'}">`,
     );
   }
   return out;
