@@ -1,5 +1,6 @@
 import React from 'react'
 import Link from 'next/link'
+import { MANAGE_THIS_SITE_TEXT, manageThisSiteHref } from '@/lib/manage-this-site'
 
 const Footer: React.FC = () => {
   const year = new Date().getFullYear()
@@ -103,6 +104,21 @@ const Footer: React.FC = () => {
             >
               Free For Charity
             </a>
+            {manageThisSiteHref() && (
+              <>
+                {' | '}
+                {/* FFC footer standard: "Manage this site" goes to this site's own
+                  repository README, which explains how the charity's team edits
+                  the site. Keep it when customizing. */}
+                <a
+                  href={manageThisSiteHref() ?? undefined}
+                  rel="noopener"
+                  className="underline underline-offset-4 decoration-rule hover:text-sky-deep hover:decoration-sky-deep"
+                >
+                  {MANAGE_THIS_SITE_TEXT}
+                </a>
+              </>
+            )}
             .
           </p>
         </div>
