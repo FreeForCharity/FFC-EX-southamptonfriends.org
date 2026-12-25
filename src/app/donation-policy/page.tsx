@@ -23,17 +23,19 @@ export default function DonationPolicy() {
           How donations are made
         </h2>
         <p>
-          Gifts to Southampton Monthly Meeting made through this website are processed by PayPal on
-          PayPal&apos;s own donation page. This site does not collect or store any payment details.
+          The Please Donate post on this website leads to PayPal&apos;s own donation page for the
+          African American Museum of Bucks County. This site does not collect or store any payment
+          details.
         </p>
 
         <h2 className="font-(family-name:--font-cantata-one) text-ink text-[1.4rem] mt-8 mb-3">
           Who receives your gift
         </h2>
         <p>
-          Donations go directly to Southampton Monthly Meeting of the Religious Society of Friends
-          and support the meeting, its meetinghouse, and its work in the community. Free For
-          Charity, which hosts this website at no cost, does not receive or handle these donations.
+          Gifts made on that page go to the African American Museum of Bucks County, not to
+          Southampton Monthly Meeting. To give to the meeting itself, please contact the meeting.
+          Free For Charity, which hosts this website at no cost, does not receive or handle these
+          donations.
         </p>
 
         <h2 className="font-(family-name:--font-cantata-one) text-ink text-[1.4rem] mt-8 mb-3">
@@ -41,15 +43,14 @@ export default function DonationPolicy() {
         </h2>
         <p>
           PayPal emails a receipt for every donation. For an acknowledgment letter, or with any
-          questions about whether a gift is tax deductible, please contact the meeting directly.
+          questions about whether a gift is tax deductible, please contact the museum directly.
         </p>
 
         <h2 className="font-(family-name:--font-cantata-one) text-ink text-[1.4rem] mt-8 mb-3">
           Refunds
         </h2>
         <p>
-          If you made a donation in error, contact the meeting as soon as possible and we will work
-          with you and PayPal to resolve it.
+          If you made a donation in error, please contact the museum or PayPal as soon as possible.
         </p>
 
         <h2 className="font-(family-name:--font-cantata-one) text-ink text-[1.4rem] mt-8 mb-3">
