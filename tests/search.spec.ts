@@ -49,3 +49,14 @@ test('the footer strip is dark enough to read on a post', async ({ page }) => {
     'rgb(33, 27, 26)'
   )
 })
+
+test('old WordPress short addresses open their page', async ({ page }) => {
+  for (const [from, to] of [
+    ['/?p=204', '/2020-appeal/'],
+    ['/?page_id=9', '/about-us/'],
+    ['/?cat=1', '/category/uncategorized/'],
+  ]) {
+    await page.goto(from)
+    await expect(page).toHaveURL(new RegExp(to + '$'))
+  }
+})
