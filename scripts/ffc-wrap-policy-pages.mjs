@@ -24,7 +24,7 @@
  *   node scripts/ffc-wrap-policy-pages.mjs [outDir]       (default: out)
  */
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const POLICY_ROUTES = [
@@ -278,11 +278,25 @@ export function wrapNotFoundPages(outDir) {
     if (page.includes(`id="${WRAP_MARKER}"`) || !isNextBuilt(page)) continue;
     let wrapped = wrapPolicyPage(shell, page, null, 0, '/');
     if (!wrapped) continue;
+    wrapped = withSiteNotFound(wrapped);
     wrapped = wrapped.replace(/<\/title>/i, () => '</title><meta name="robots" content="noindex">');
     writeFileSync(p, wrapped);
     done.push(rel);
   }
   return done;
+}
+
+/**
+ * When the live site has its own not-found page, show that one: its <main>
+ * content is kept in scripts/not-found-main.html, with the theme's body class.
+ */
+function withSiteNotFound(html) {
+  const file = join(dirname(fileURLToPath(import.meta.url)), 'not-found-main.html');
+  if (!existsSync(file)) return html;
+  const region = contentRegion(html);
+  if (!region) return html;
+  return (html.slice(0, region[0]) + readFileSync(file, 'utf8') + html.slice(region[1]))
+    .replace(/(<body class=")[^"]*(")/, '$1error404 wp-embed-responsive wp-theme-genesis wp-child-theme-navigation-pro header-full-width full-width-content genesis-breadcrumbs-hidden$2');
 }
 
 /**
