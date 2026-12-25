@@ -41,3 +41,11 @@ test('the header search opens and leads to the results', async ({ page }) => {
   await expect(page.locator('.archive-title')).toHaveText('Search Results for: candlelight')
   await expect(page.locator('#genesis-content .entry-title').first()).toBeVisible()
 })
+
+test('the footer strip is dark enough to read on a post', async ({ page }) => {
+  await page.goto('/equat-action-update/')
+  await expect(page.locator('#ffc-standard-footer')).toHaveCSS(
+    'background-color',
+    'rgb(33, 27, 26)'
+  )
+})

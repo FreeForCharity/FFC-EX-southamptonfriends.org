@@ -34,10 +34,12 @@ def write(p, s):
 
 CSS_OLD = '.search-toggle,.header-search-wrap,.toggle-header-search,.wp-block-search,.widget_search,form[role=search]{'
 CSS_NEW = '.search-toggle,.wp-block-search,.widget_search{'
-CSS_ADD = (
-    '#ffc-standard-footer nav a{display:inline-block;white-space:nowrap}'
-    '@media (max-width:600px){#philadelphia-yearly-meeting-of-friends{clear:both}}'
-)
+CSS_ADD = [
+    # The footer strip took its background from the first <footer>, which on posts is a pale one.
+    '#ffc-standard-footer{background:#211b1a!important}',
+    '#ffc-standard-footer nav a{display:inline-block;white-space:nowrap}',
+    '@media (max-width:600px){#philadelphia-yearly-meeting-of-friends{clear:both}}',
+]
 FORM = re.compile(r'(<form class="search-form" method="get" action=)"[^"]*"')
 
 for p in PAGES:
@@ -45,8 +47,9 @@ for p in PAGES:
         continue
     s = read(p)
     s = s.replace(CSS_OLD, CSS_NEW)
-    if CSS_ADD not in s:
-        s = s.replace('<style id="ffc-static-site">', '<style id="ffc-static-site">' + CSS_ADD, 1)
+    for rule in CSS_ADD:
+        if rule not in s:
+            s = s.replace('<style id="ffc-static-site">', '<style id="ffc-static-site">' + rule, 1)
     s = FORM.sub(r'\1"/search/"', s)
     s = s.replace('<meta content="/?s={s}" itemprop="target">', '<meta content="/search/?s={s}" itemprop="target">')
     s = s.replace('Genesis Framework</a> · Log in</p>', 'Genesis Framework</a></p>')
